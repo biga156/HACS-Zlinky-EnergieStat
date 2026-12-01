@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Energy statistics setup",
+        "description": "Configure source entities for import/export/battery energy totals.",
+        "data": {
+          "name": "Name",
+          "profile": "Profile",
+          "import_hc_entities": "Import HC sensors (comma separated entity IDs)",
+          "import_hp_entities": "Import HP sensors (comma separated entity IDs)",
+          "export_hc_entities": "Export HC sensors (optional)",
+          "export_hp_entities": "Export HP sensors (optional)",
+          "battery_charge_entities": "Battery charge sensors (optional)",
+          "battery_discharge_entities": "Battery discharge sensors (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_entity_list": "One or more entity IDs are invalid.",
+      "import_sources_required": "At least one import source sensor is required."
+    },
+    "abort": {
+      "already_configured": "This source configuration is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Energy statistics options",
+        "data": {
+          "import_hc_entities": "Import HC sensors (comma separated entity IDs)",
+          "import_hp_entities": "Import HP sensors (comma separated entity IDs)",
+          "export_hc_entities": "Export HC sensors (optional)",
+          "export_hp_entities": "Export HP sensors (optional)",
+          "battery_charge_entities": "Battery charge sensors (optional)",
+          "battery_discharge_entities": "Battery discharge sensors (optional)"
+        }
+      }
+    }
+  }
+}

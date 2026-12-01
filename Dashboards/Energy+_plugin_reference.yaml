@@ -1,0 +1,59 @@
+title: Energy+ (plugin output reference)
+path: energia-plugin
+icon: mdi:chart-box
+cards:
+  - type: entities
+    title: Integration status
+    entities:
+      - entity: sensor.energy_stats_zlinky_status
+
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: statistics-graph
+        title: Daily consumption (30 days)
+        chart_type: bar
+        days_to_show: 30
+        stat_types:
+          - sum
+        entities:
+          - sensor.energy_stats_zlinky_kwh_daily_total
+      - type: statistics-graph
+        title: Weekly consumption (25 weeks)
+        chart_type: bar
+        days_to_show: 175
+        period: week
+        stat_types:
+          - sum
+        entities:
+          - sensor.energy_stats_zlinky_kwh_weekly_total
+      - type: statistics-graph
+        title: Monthly consumption (12 months)
+        chart_type: bar
+        days_to_show: 365
+        period: month
+        stat_types:
+          - sum
+        entities:
+          - sensor.energy_stats_zlinky_kwh_monthly_total
+
+  - type: entities
+    title: Period comparison
+    entities:
+      - entity: sensor.energy_stats_zlinky_kwh_daily_total_delta_abs
+        name: Daily delta (kWh)
+      - entity: sensor.energy_stats_zlinky_kwh_daily_total_delta_pct
+        name: Daily delta (%)
+      - entity: sensor.energy_stats_zlinky_kwh_weekly_total_delta_abs
+        name: Weekly delta (kWh)
+      - entity: sensor.energy_stats_zlinky_kwh_weekly_total_delta_pct
+        name: Weekly delta (%)
+      - entity: sensor.energy_stats_zlinky_kwh_monthly_total_delta_abs
+        name: Monthly delta (kWh)
+      - entity: sensor.energy_stats_zlinky_kwh_monthly_total_delta_pct
+        name: Monthly delta (%)
+      - entity: sensor.energy_stats_zlinky_kwh_yearly_total_delta_abs
+        name: Yearly delta (kWh)
+      - entity: sensor.energy_stats_zlinky_kwh_yearly_total_delta_pct
+        name: Yearly delta (%)
