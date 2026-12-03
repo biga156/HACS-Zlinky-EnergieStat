@@ -38,8 +38,8 @@ Integration fields:
 
 - **Name**: any name (for example `Energy Statistics`).
 - **Profile**: currently `zlinky`.
-- **Import HC sensors**: comma-separated entity ID list.
-- **Import HP sensors**: comma-separated entity ID list.
+- **Import HC sensors**: multi-select dropdown of entity IDs.
+- **Import HP sensors**: multi-select dropdown of entity IDs.
 - **Export HC/HP sensors** *(optional)*: if export/feed-in metering exists.
 - **Battery charge/discharge sensors** *(optional)*: if a battery system provides cumulative charge/discharge meters.
 
@@ -149,3 +149,4 @@ Recommended rollout sequence:
 - start with import only,
 - add export once stable,
 - then add battery.
+

@@ -7,8 +7,8 @@
         "data": {
           "name": "Name",
           "profile": "Profile",
-          "import_hc_entities": "Import HC sensors (comma separated entity IDs)",
-          "import_hp_entities": "Import HP sensors (comma separated entity IDs)",
+          "import_hc_entities": "Import HC sensors",
+          "import_hp_entities": "Import HP sensors",
           "export_hc_entities": "Export HC sensors (optional)",
           "export_hp_entities": "Export HP sensors (optional)",
           "battery_charge_entities": "Battery charge sensors (optional)",
@@ -29,8 +29,8 @@
       "init": {
         "title": "Energy statistics options",
         "data": {
-          "import_hc_entities": "Import HC sensors (comma separated entity IDs)",
-          "import_hp_entities": "Import HP sensors (comma separated entity IDs)",
+          "import_hc_entities": "Import HC sensors",
+          "import_hp_entities": "Import HP sensors",
           "export_hc_entities": "Export HC sensors (optional)",
           "export_hp_entities": "Export HP sensors (optional)",
           "battery_charge_entities": "Battery charge sensors (optional)",
@@ -40,3 +40,4 @@
     }
   }
 }
+

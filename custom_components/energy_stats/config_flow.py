@@ -10,6 +10,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import selector
 
 from .const import (
     CONF_BATTERY_CHARGE_ENTITIES,
@@ -27,16 +28,62 @@ from .const import (
 )
 
 
-def _parse_entity_list(raw_value: str) -> list[str]:
-    """Parse comma/newline separated entity IDs and validate each one."""
-    items = [
-        item.strip()
-        for item in raw_value.replace("\n", ",").split(",")
-        if item.strip()
-    ]
+def _parse_entity_list(raw_value: Any) -> list[str]:
+    """Parse entity selector values and validate entity IDs."""
+    if isinstance(raw_value, list):
+        items = [str(item).strip() for item in raw_value if str(item).strip()]
+    elif isinstance(raw_value, str):
+        items = [
+            item.strip()
+            for item in raw_value.replace("\n", ",").split(",")
+            if item.strip()
+        ]
+    else:
+        items = []
+
     for entity_id in items:
         cv.entity_id(entity_id)
     return items
+
+
+def _entity_selector_schema() -> selector.EntitySelector:
+    """Create a multi-select entity selector for sensor entities."""
+    return selector.EntitySelector(
+        selector.EntitySelectorConfig(
+            domain="sensor",
+            multiple=True,
+        )
+    )
+
+
+def _build_entities_form_fields(defaults: dict[str, Any]) -> dict[Any, Any]:
+    """Build shared fields for all energy entity groups."""
+    return {
+        vol.Optional(
+            CONF_IMPORT_HC_ENTITIES,
+            default=defaults.get(CONF_IMPORT_HC_ENTITIES, []),
+        ): _entity_selector_schema(),
+        vol.Optional(
+            CONF_IMPORT_HP_ENTITIES,
+            default=defaults.get(CONF_IMPORT_HP_ENTITIES, []),
+        ): _entity_selector_schema(),
+        vol.Optional(
+            CONF_EXPORT_HC_ENTITIES,
+            default=defaults.get(CONF_EXPORT_HC_ENTITIES, []),
+        ): _entity_selector_schema(),
+        vol.Optional(
+            CONF_EXPORT_HP_ENTITIES,
+            default=defaults.get(CONF_EXPORT_HP_ENTITIES, []),
+        ): _entity_selector_schema(),
+        vol.Optional(
+            CONF_BATTERY_CHARGE_ENTITIES,
+            default=defaults.get(CONF_BATTERY_CHARGE_ENTITIES, []),
+        ): _entity_selector_schema(),
+        vol.Optional(
+            CONF_BATTERY_DISCHARGE_ENTITIES,
+            default=defaults.get(CONF_BATTERY_DISCHARGE_ENTITIES, []),
+        ): _entity_selector_schema(),
+    }
 
 
 class EnergyStatsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -106,12 +153,7 @@ class EnergyStatsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_PROFILE, default=DEFAULT_PROFILE): vol.In(
                         SUPPORTED_PROFILES
                     ),
-                    vol.Optional(CONF_IMPORT_HC_ENTITIES, default=""): str,
-                    vol.Optional(CONF_IMPORT_HP_ENTITIES, default=""): str,
-                    vol.Optional(CONF_EXPORT_HC_ENTITIES, default=""): str,
-                    vol.Optional(CONF_EXPORT_HP_ENTITIES, default=""): str,
-                    vol.Optional(CONF_BATTERY_CHARGE_ENTITIES, default=""): str,
-                    vol.Optional(CONF_BATTERY_DISCHARGE_ENTITIES, default=""): str,
+                    **_build_entities_form_fields({}),
                 }
             ),
             errors=errors,
@@ -163,16 +205,7 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                 return self.async_show_form(
                     step_id="init",
                     errors={"base": "invalid_entity_list"},
-                    data_schema=vol.Schema(
-                        {
-                            vol.Optional(CONF_IMPORT_HC_ENTITIES, default=""): str,
-                            vol.Optional(CONF_IMPORT_HP_ENTITIES, default=""): str,
-                            vol.Optional(CONF_EXPORT_HC_ENTITIES, default=""): str,
-                            vol.Optional(CONF_EXPORT_HP_ENTITIES, default=""): str,
-                            vol.Optional(CONF_BATTERY_CHARGE_ENTITIES, default=""): str,
-                            vol.Optional(CONF_BATTERY_DISCHARGE_ENTITIES, default=""): str,
-                        }
-                    ),
+                    data_schema=vol.Schema(_build_entities_form_fields({})),
                 )
             return self.async_create_entry(title="", data=options)
 
@@ -180,36 +213,5 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
         defaults = self._config_entry.options or data
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional(
-                        CONF_IMPORT_HC_ENTITIES,
-                        default=", ".join(defaults.get(CONF_IMPORT_HC_ENTITIES, [])),
-                    ): str,
-                    vol.Optional(
-                        CONF_IMPORT_HP_ENTITIES,
-                        default=", ".join(defaults.get(CONF_IMPORT_HP_ENTITIES, [])),
-                    ): str,
-                    vol.Optional(
-                        CONF_EXPORT_HC_ENTITIES,
-                        default=", ".join(defaults.get(CONF_EXPORT_HC_ENTITIES, [])),
-                    ): str,
-                    vol.Optional(
-                        CONF_EXPORT_HP_ENTITIES,
-                        default=", ".join(defaults.get(CONF_EXPORT_HP_ENTITIES, [])),
-                    ): str,
-                    vol.Optional(
-                        CONF_BATTERY_CHARGE_ENTITIES,
-                        default=", ".join(
-                            defaults.get(CONF_BATTERY_CHARGE_ENTITIES, [])
-                        ),
-                    ): str,
-                    vol.Optional(
-                        CONF_BATTERY_DISCHARGE_ENTITIES,
-                        default=", ".join(
-                            defaults.get(CONF_BATTERY_DISCHARGE_ENTITIES, [])
-                        ),
-                    ): str,
-                }
-            ),
+            data_schema=vol.Schema(_build_entities_form_fields(defaults)),
         )

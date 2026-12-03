@@ -38,8 +38,8 @@ Champs d'intégration :
 
 - **Name** : nom libre (par exemple `Energy Statistics`).
 - **Profile** : actuellement `zlinky`.
-- **Import HC sensors** : liste d'entity IDs séparés par des virgules.
-- **Import HP sensors** : liste d'entity IDs séparés par des virgules.
+- **Import HC sensors** : liste multi-sélection (menu déroulant) d'entity IDs.
+- **Import HP sensors** : liste multi-sélection (menu déroulant) d'entity IDs.
 - **Export HC/HP sensors** *(optionnel)* : si vous avez de l'injection réseau.
 - **Battery charge/discharge sensors** *(optionnel)* : si une batterie fournit des compteurs cumulés charge/décharge.
 
@@ -149,3 +149,4 @@ Séquence recommandée :
 - démarrer avec l'import uniquement,
 - ajouter l'export une fois stable,
 - puis ajouter la batterie.
+

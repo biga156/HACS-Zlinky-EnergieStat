@@ -38,8 +38,8 @@ Az integráció mezői:
 
 - **Name**: tetszőleges név (pl. `Energy Statistics`).
 - **Profile**: jelenleg `zlinky`.
-- **Import HC sensors**: vesszővel elválasztott entity lista.
-- **Import HP sensors**: vesszővel elválasztott entity lista.
+- **Import HC sensors**: többválasztós legördülő entity lista.
+- **Import HP sensors**: többválasztós legördülő entity lista.
 - **Export HC/HP sensors** *(opcionális)*: ha van visszatáplálás mérés.
 - **Battery charge/discharge sensors** *(opcionális)*: ha van akkumulátor és külön kumulatív töltés/kisütés mérés.
 
@@ -149,3 +149,4 @@ Javaslat első indulásra:
 - először csak importtal indítsd,
 - ha stabil az adat, utána add hozzá exportot,
 - végül akkumulátort.
+
