@@ -7,9 +7,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant import config_entries
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import UnitOfEnergy
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import selector
@@ -72,32 +70,12 @@ def _parse_price(raw_value: Any) -> float | None:
     return value
 
 
-def _eligible_energy_entities(hass: HomeAssistant) -> list[str]:
-    """List selectable energy entities for dropdowns."""
-    entity_ids: list[str] = []
-    for state in hass.states.async_all("sensor"):
-        if state.attributes.get("device_class") != SensorDeviceClass.ENERGY:
-            continue
-        if state.attributes.get("state_class") != SensorStateClass.TOTAL_INCREASING:
-            continue
-        if state.attributes.get("unit_of_measurement") not in (
-            UnitOfEnergy.KILO_WATT_HOUR,
-            UnitOfEnergy.WATT_HOUR,
-        ):
-            continue
-        entity_ids.append(state.entity_id)
-    return sorted(entity_ids)
-
-
-def _multi_sensor_selector(options: list[str]) -> selector.SelectSelector:
-    """Build multi-select dropdown for sensor entity IDs."""
-    return selector.SelectSelector(
-        selector.SelectSelectorConfig(
-            options=options,
+def _multi_sensor_selector() -> selector.EntitySelector:
+    """Build multi-select selector for sensor entity IDs."""
+    return selector.EntitySelector(
+        selector.EntitySelectorConfig(
+            domain="sensor",
             multiple=True,
-            mode=selector.SelectSelectorMode.DROPDOWN,
-            custom_value=False,
-            sort=True,
         )
     )
 
@@ -116,34 +94,33 @@ def _price_selector() -> selector.NumberSelector:
 
 def _build_entities_and_prices_fields(
     defaults: dict[str, Any],
-    sensor_options: list[str],
 ) -> dict[Any, Any]:
     """Build common entity and tariff price fields."""
     return {
         vol.Optional(
             CONF_IMPORT_HC_ENTITIES,
             default=defaults.get(CONF_IMPORT_HC_ENTITIES, []),
-        ): _multi_sensor_selector(sensor_options),
+        ): _multi_sensor_selector(),
         vol.Optional(
             CONF_IMPORT_HP_ENTITIES,
             default=defaults.get(CONF_IMPORT_HP_ENTITIES, []),
-        ): _multi_sensor_selector(sensor_options),
+        ): _multi_sensor_selector(),
         vol.Optional(
             CONF_EXPORT_HC_ENTITIES,
             default=defaults.get(CONF_EXPORT_HC_ENTITIES, []),
-        ): _multi_sensor_selector(sensor_options),
+        ): _multi_sensor_selector(),
         vol.Optional(
             CONF_EXPORT_HP_ENTITIES,
             default=defaults.get(CONF_EXPORT_HP_ENTITIES, []),
-        ): _multi_sensor_selector(sensor_options),
+        ): _multi_sensor_selector(),
         vol.Optional(
             CONF_BATTERY_CHARGE_ENTITIES,
             default=defaults.get(CONF_BATTERY_CHARGE_ENTITIES, []),
-        ): _multi_sensor_selector(sensor_options),
+        ): _multi_sensor_selector(),
         vol.Optional(
             CONF_BATTERY_DISCHARGE_ENTITIES,
             default=defaults.get(CONF_BATTERY_DISCHARGE_ENTITIES, []),
-        ): _multi_sensor_selector(sensor_options),
+        ): _multi_sensor_selector(),
         vol.Optional(
             CONF_IMPORT_GENERAL_PRICE,
             default=defaults.get(CONF_IMPORT_GENERAL_PRICE, 0.0),
@@ -208,7 +185,6 @@ class EnergyStatsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> FlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
-        sensor_options = _eligible_energy_entities(self.hass)
 
         if user_input is not None:
             try:
@@ -292,19 +268,11 @@ class EnergyStatsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Required(
                         CONF_TARIFF_RECIPE,
                         default=DEFAULT_TARIFF_RECIPE,
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[
-                                selector.SelectOptionDict(value=key, label=label)
-                                for key, label in TARIFF_RECIPES.items()
-                            ],
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                        )
-                    ),
+                    ): vol.In(TARIFF_RECIPES),
                     vol.Required(CONF_CURRENCY, default=DEFAULT_CURRENCY): vol.In(
                         SUPPORTED_CURRENCIES
                     ),
-                    **_build_entities_and_prices_fields({}, sensor_options),
+                    **_build_entities_and_prices_fields({}),
                 }
             ),
             errors=errors,
@@ -332,7 +300,6 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
         """Manage options."""
         data = self._config_entry.data
         defaults = self._config_entry.options or data
-        sensor_options = _eligible_energy_entities(self.hass)
 
         if user_input is not None:
             try:
@@ -385,20 +352,12 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                                 default=defaults.get(
                                     CONF_TARIFF_RECIPE, DEFAULT_TARIFF_RECIPE
                                 ),
-                            ): selector.SelectSelector(
-                                selector.SelectSelectorConfig(
-                                    options=[
-                                        selector.SelectOptionDict(value=key, label=label)
-                                        for key, label in TARIFF_RECIPES.items()
-                                    ],
-                                    mode=selector.SelectSelectorMode.DROPDOWN,
-                                )
-                            ),
+                            ): vol.In(TARIFF_RECIPES),
                             vol.Required(
                                 CONF_CURRENCY,
                                 default=defaults.get(CONF_CURRENCY, DEFAULT_CURRENCY),
                             ): vol.In(SUPPORTED_CURRENCIES),
-                            **_build_entities_and_prices_fields(defaults, sensor_options),
+                            **_build_entities_and_prices_fields(defaults),
                         }
                     ),
                 )
@@ -420,20 +379,12 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                             vol.Required(
                                 CONF_TARIFF_RECIPE,
                                 default=recipe,
-                            ): selector.SelectSelector(
-                                selector.SelectSelectorConfig(
-                                    options=[
-                                        selector.SelectOptionDict(value=key, label=label)
-                                        for key, label in TARIFF_RECIPES.items()
-                                    ],
-                                    mode=selector.SelectSelectorMode.DROPDOWN,
-                                )
-                            ),
+                            ): vol.In(TARIFF_RECIPES),
                             vol.Required(
                                 CONF_CURRENCY,
                                 default=options[CONF_CURRENCY],
                             ): vol.In(SUPPORTED_CURRENCIES),
-                            **_build_entities_and_prices_fields(options, sensor_options),
+                            **_build_entities_and_prices_fields(options),
                         }
                     ),
                 )
@@ -447,20 +398,12 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                     vol.Required(
                         CONF_TARIFF_RECIPE,
                         default=defaults.get(CONF_TARIFF_RECIPE, DEFAULT_TARIFF_RECIPE),
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[
-                                selector.SelectOptionDict(value=key, label=label)
-                                for key, label in TARIFF_RECIPES.items()
-                            ],
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                        )
-                    ),
+                    ): vol.In(TARIFF_RECIPES),
                     vol.Required(
                         CONF_CURRENCY,
                         default=defaults.get(CONF_CURRENCY, DEFAULT_CURRENCY),
                     ): vol.In(SUPPORTED_CURRENCIES),
-                    **_build_entities_and_prices_fields(defaults, sensor_options),
+                    **_build_entities_and_prices_fields(defaults),
                 }
             ),
         )
