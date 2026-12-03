@@ -28,7 +28,7 @@ First reference profile: **Linky/Zlinky** (for EDF and similar French contracts)
 1. In HACS, go to **Integrations**.
 2. Open the menu and choose **Custom repositories**.
 3. Add repository URL:
-   - `https://github.com/biga156/HACS-Zlinky-EnergieStat.git`
+   - `https://github.com/biga156/HACS-Zlinky-EnergieStat`
 4. Category: **Integration**.
 5. Install **Energy Statistics** from HACS, then restart Home Assistant.
 

@@ -28,7 +28,7 @@ Első referencia-profil: **Linky/Zlinky** (EDF és hasonló francia szerződése
 1. HACS-ban menj az **Integrations** részre.
 2. Nyisd meg a menüt, majd válaszd: **Custom repositories**.
 3. Add hozzá a repository URL-t:
-   - `https://github.com/biga156/HACS-Zlinky-EnergieStat.git`
+   - `https://github.com/biga156/HACS-Zlinky-EnergieStat`
 4. Kategória: **Integration**.
 5. Telepítsd az **Energy Statistics** csomagot HACS-ból, majd indítsd újra a Home Assistantot.
 
