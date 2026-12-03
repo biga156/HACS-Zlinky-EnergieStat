@@ -70,6 +70,28 @@ def _parse_price(raw_value: Any) -> float | None:
     return value
 
 
+def _entity_list_default(value: Any) -> list[str]:
+    """Return a selector-safe default list for entity fields."""
+    if isinstance(value, list):
+        return [str(item) for item in value]
+    if isinstance(value, str) and value.strip():
+        return [item.strip() for item in value.split(",") if item.strip()]
+    return []
+
+
+def _price_default(value: Any) -> float:
+    """Return a selector-safe default for price fields."""
+    if value in (None, ""):
+        return 0.0
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    if numeric < 0:
+        return 0.0
+    return numeric
+
+
 def _multi_sensor_selector() -> selector.EntitySelector:
     """Build multi-select selector for sensor entity IDs."""
     return selector.EntitySelector(
@@ -99,47 +121,47 @@ def _build_entities_and_prices_fields(
     return {
         vol.Optional(
             CONF_IMPORT_HC_ENTITIES,
-            default=defaults.get(CONF_IMPORT_HC_ENTITIES, []),
+            default=_entity_list_default(defaults.get(CONF_IMPORT_HC_ENTITIES)),
         ): _multi_sensor_selector(),
         vol.Optional(
             CONF_IMPORT_HP_ENTITIES,
-            default=defaults.get(CONF_IMPORT_HP_ENTITIES, []),
+            default=_entity_list_default(defaults.get(CONF_IMPORT_HP_ENTITIES)),
         ): _multi_sensor_selector(),
         vol.Optional(
             CONF_EXPORT_HC_ENTITIES,
-            default=defaults.get(CONF_EXPORT_HC_ENTITIES, []),
+            default=_entity_list_default(defaults.get(CONF_EXPORT_HC_ENTITIES)),
         ): _multi_sensor_selector(),
         vol.Optional(
             CONF_EXPORT_HP_ENTITIES,
-            default=defaults.get(CONF_EXPORT_HP_ENTITIES, []),
+            default=_entity_list_default(defaults.get(CONF_EXPORT_HP_ENTITIES)),
         ): _multi_sensor_selector(),
         vol.Optional(
             CONF_BATTERY_CHARGE_ENTITIES,
-            default=defaults.get(CONF_BATTERY_CHARGE_ENTITIES, []),
+            default=_entity_list_default(defaults.get(CONF_BATTERY_CHARGE_ENTITIES)),
         ): _multi_sensor_selector(),
         vol.Optional(
             CONF_BATTERY_DISCHARGE_ENTITIES,
-            default=defaults.get(CONF_BATTERY_DISCHARGE_ENTITIES, []),
+            default=_entity_list_default(defaults.get(CONF_BATTERY_DISCHARGE_ENTITIES)),
         ): _multi_sensor_selector(),
         vol.Optional(
             CONF_IMPORT_GENERAL_PRICE,
-            default=defaults.get(CONF_IMPORT_GENERAL_PRICE, 0.0),
+            default=_price_default(defaults.get(CONF_IMPORT_GENERAL_PRICE)),
         ): _price_selector(),
         vol.Optional(
             CONF_IMPORT_HC_PRICE,
-            default=defaults.get(CONF_IMPORT_HC_PRICE, 0.0),
+            default=_price_default(defaults.get(CONF_IMPORT_HC_PRICE)),
         ): _price_selector(),
         vol.Optional(
             CONF_IMPORT_HP_PRICE,
-            default=defaults.get(CONF_IMPORT_HP_PRICE, 0.0),
+            default=_price_default(defaults.get(CONF_IMPORT_HP_PRICE)),
         ): _price_selector(),
         vol.Optional(
             CONF_EXPORT_HC_PRICE,
-            default=defaults.get(CONF_EXPORT_HC_PRICE, 0.0),
+            default=_price_default(defaults.get(CONF_EXPORT_HC_PRICE)),
         ): _price_selector(),
         vol.Optional(
             CONF_EXPORT_HP_PRICE,
-            default=defaults.get(CONF_EXPORT_HP_PRICE, 0.0),
+            default=_price_default(defaults.get(CONF_EXPORT_HP_PRICE)),
         ): _price_selector(),
     }
 
@@ -349,13 +371,19 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                         {
                             vol.Required(
                                 CONF_TARIFF_RECIPE,
-                                default=defaults.get(
-                                    CONF_TARIFF_RECIPE, DEFAULT_TARIFF_RECIPE
+                                default=(
+                                    defaults.get(CONF_TARIFF_RECIPE)
+                                    if defaults.get(CONF_TARIFF_RECIPE) in TARIFF_RECIPES
+                                    else DEFAULT_TARIFF_RECIPE
                                 ),
                             ): vol.In(TARIFF_RECIPES),
                             vol.Required(
                                 CONF_CURRENCY,
-                                default=defaults.get(CONF_CURRENCY, DEFAULT_CURRENCY),
+                                default=(
+                                    defaults.get(CONF_CURRENCY)
+                                    if defaults.get(CONF_CURRENCY) in SUPPORTED_CURRENCIES
+                                    else DEFAULT_CURRENCY
+                                ),
                             ): vol.In(SUPPORTED_CURRENCIES),
                             **_build_entities_and_prices_fields(defaults),
                         }
@@ -382,7 +410,11 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                             ): vol.In(TARIFF_RECIPES),
                             vol.Required(
                                 CONF_CURRENCY,
-                                default=options[CONF_CURRENCY],
+                                default=(
+                                    options[CONF_CURRENCY]
+                                    if options[CONF_CURRENCY] in SUPPORTED_CURRENCIES
+                                    else DEFAULT_CURRENCY
+                                ),
                             ): vol.In(SUPPORTED_CURRENCIES),
                             **_build_entities_and_prices_fields(options),
                         }
@@ -397,11 +429,19 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                 {
                     vol.Required(
                         CONF_TARIFF_RECIPE,
-                        default=defaults.get(CONF_TARIFF_RECIPE, DEFAULT_TARIFF_RECIPE),
+                        default=(
+                            defaults.get(CONF_TARIFF_RECIPE)
+                            if defaults.get(CONF_TARIFF_RECIPE) in TARIFF_RECIPES
+                            else DEFAULT_TARIFF_RECIPE
+                        ),
                     ): vol.In(TARIFF_RECIPES),
                     vol.Required(
                         CONF_CURRENCY,
-                        default=defaults.get(CONF_CURRENCY, DEFAULT_CURRENCY),
+                        default=(
+                            defaults.get(CONF_CURRENCY)
+                            if defaults.get(CONF_CURRENCY) in SUPPORTED_CURRENCIES
+                            else DEFAULT_CURRENCY
+                        ),
                     ): vol.In(SUPPORTED_CURRENCIES),
                     **_build_entities_and_prices_fields(defaults),
                 }
