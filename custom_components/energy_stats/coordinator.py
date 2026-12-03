@@ -18,13 +18,22 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_CURRENCY,
     CONF_BATTERY_CHARGE_ENTITIES,
     CONF_BATTERY_DISCHARGE_ENTITIES,
     CONF_EXPORT_HC_ENTITIES,
+    CONF_EXPORT_HC_PRICE,
     CONF_EXPORT_HP_ENTITIES,
+    CONF_EXPORT_HP_PRICE,
+    CONF_IMPORT_GENERAL_PRICE,
     CONF_IMPORT_HC_ENTITIES,
+    CONF_IMPORT_HC_PRICE,
     CONF_IMPORT_HP_ENTITIES,
+    CONF_IMPORT_HP_PRICE,
     CONF_NAME,
+    CONF_TARIFF_RECIPE,
+    DEFAULT_CURRENCY,
+    DEFAULT_TARIFF_RECIPE,
     DOMAIN,
     PERIODS,
     UPDATE_INTERVAL_SECONDS,
@@ -40,6 +49,19 @@ def _parse_entity_list(value: Any) -> list[str]:
     if isinstance(value, str):
         return [item.strip() for item in value.replace("\n", ",").split(",") if item.strip()]
     return []
+
+
+def _parse_price(value: Any) -> float | None:
+    """Parse optional price value."""
+    if value in (None, ""):
+        return None
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return None
+    if parsed < 0:
+        return None
+    return parsed
 
 
 def _period_key(period: str, now: datetime) -> str:
@@ -69,6 +91,8 @@ class EnergyStatsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         config = {**entry.data, **entry.options}
         self.name = config.get(CONF_NAME, entry.title)
+        self.tariff_recipe = str(config.get(CONF_TARIFF_RECIPE, DEFAULT_TARIFF_RECIPE))
+        self.currency = str(config.get(CONF_CURRENCY, DEFAULT_CURRENCY))
         self.import_hc_entities = _parse_entity_list(config.get(CONF_IMPORT_HC_ENTITIES))
         self.import_hp_entities = _parse_entity_list(config.get(CONF_IMPORT_HP_ENTITIES))
         self.export_hc_entities = _parse_entity_list(config.get(CONF_EXPORT_HC_ENTITIES))
@@ -79,6 +103,11 @@ class EnergyStatsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.battery_discharge_entities = _parse_entity_list(
             config.get(CONF_BATTERY_DISCHARGE_ENTITIES)
         )
+        self.import_general_price = _parse_price(config.get(CONF_IMPORT_GENERAL_PRICE))
+        self.import_hc_price = _parse_price(config.get(CONF_IMPORT_HC_PRICE))
+        self.import_hp_price = _parse_price(config.get(CONF_IMPORT_HP_PRICE))
+        self.export_hc_price = _parse_price(config.get(CONF_EXPORT_HC_PRICE))
+        self.export_hp_price = _parse_price(config.get(CONF_EXPORT_HP_PRICE))
 
         self.has_export = bool(self.export_hc_entities or self.export_hp_entities)
         self.has_battery = bool(
@@ -275,6 +304,50 @@ class EnergyStatsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 else (export_abs / export_total_prev) * 100
             )
 
+            import_cost: float | None
+            if self.tariff_recipe == "single_rate":
+                import_cost = (
+                    None
+                    if import_total_now is None or self.import_general_price is None
+                    else import_total_now * self.import_general_price
+                )
+            else:
+                import_cost = (
+                    None
+                    if current.get("import_hc") is None
+                    or current.get("import_hp") is None
+                    or self.import_hc_price is None
+                    or self.import_hp_price is None
+                    else (current["import_hc"] * self.import_hc_price)
+                    + (current["import_hp"] * self.import_hp_price)
+                )
+
+            export_hc_value = (
+                None
+                if current.get("export_hc") is None or self.export_hc_price is None
+                else current["export_hc"] * self.export_hc_price
+            )
+            export_hp_value = (
+                None
+                if current.get("export_hp") is None or self.export_hp_price is None
+                else current["export_hp"] * self.export_hp_price
+            )
+
+            export_value = self._compute_total(
+                export_hc_value,
+                export_hp_value,
+                bool(self.export_hc_entities),
+                bool(self.export_hp_entities),
+            )
+            if not self.has_export:
+                export_value = None
+
+            net_cost = (
+                None
+                if import_cost is None
+                else import_cost - (export_value or 0.0)
+            )
+
             periods_data[public_period] = {
                 "import": {
                     "hc": current.get("import_hc"),
@@ -294,6 +367,11 @@ class EnergyStatsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     "import_total": {"abs": import_abs, "pct": import_pct},
                     "export_total": {"abs": export_abs, "pct": export_pct},
                 },
+                "cost": {
+                    "import": import_cost,
+                    "export": export_value,
+                    "net": net_cost,
+                },
             }
 
         await self._store.async_save(self._state)
@@ -303,6 +381,8 @@ class EnergyStatsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "status": "degraded" if issues else "ok",
             "issues": issues,
             "profile": self.entry.data.get("profile", "unknown"),
+            "tariff_recipe": self.tariff_recipe,
+            "currency": self.currency,
             "periods": periods_data,
             "raw_totals": raw_totals,
             "has_export": self.has_export,

@@ -101,6 +101,36 @@ def _build_sensor_descriptions(
                     period=period,
                     suffix=f"kwh_{period}_total_delta_pct",
                 ),
+                EnergyStatsSensorDescription(
+                    key=f"{period}_import_cost",
+                    name=f"{label} Import Cost",
+                    device_class=SensorDeviceClass.MONETARY,
+                    state_class=SensorStateClass.MEASUREMENT,
+                    section="cost",
+                    metric="import",
+                    period=period,
+                    suffix=f"{period}_import_cost",
+                ),
+                EnergyStatsSensorDescription(
+                    key=f"{period}_export_value",
+                    name=f"{label} Export Value",
+                    device_class=SensorDeviceClass.MONETARY,
+                    state_class=SensorStateClass.MEASUREMENT,
+                    section="cost",
+                    metric="export",
+                    period=period,
+                    suffix=f"{period}_export_value",
+                ),
+                EnergyStatsSensorDescription(
+                    key=f"{period}_net_cost",
+                    name=f"{label} Net Cost",
+                    device_class=SensorDeviceClass.MONETARY,
+                    state_class=SensorStateClass.MEASUREMENT,
+                    section="cost",
+                    metric="net",
+                    period=period,
+                    suffix=f"{period}_net_cost",
+                ),
             ]
         )
 
@@ -291,6 +321,8 @@ class EnergyStatsMetricSensor(EnergyStatsBaseEntity, SensorEntity):
                 .get("import_total", {})
                 .get(self.entity_description.metric)
             )
+        elif self.entity_description.section == "cost":
+            value = period_data.get("cost", {}).get(self.entity_description.metric)
         else:
             value = (
                 period_data.get("compare", {})
@@ -301,3 +333,10 @@ class EnergyStatsMetricSensor(EnergyStatsBaseEntity, SensorEntity):
         if value is None:
             return None
         return round(float(value), 3)
+
+    @property
+    def native_unit_of_measurement(self) -> str | None:
+        """Return native unit for the sensor."""
+        if self.entity_description.section == "cost":
+            return self.coordinator.data.get("currency")
+        return self.entity_description.native_unit_of_measurement

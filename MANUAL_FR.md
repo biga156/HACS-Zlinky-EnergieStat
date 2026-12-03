@@ -34,14 +34,14 @@ Premier profil de référence : **Linky/Zlinky** (pour EDF et contrats français
 
 ## 4) Configuration via le config flow
 
-Champs d'intégration :
+Champs d'intégration (recipe-first) :
 
 - **Name** : nom libre (par exemple `Energy Statistics`).
 - **Profile** : actuellement `zlinky`.
-- **Import HC sensors** : liste multi-sélection (menu déroulant) d'entity IDs.
+- **Tariff recipe** : sélectionnez Single rate ou une recette HC/HP (flexible, 2+2, 3+3).\n- **Currency** : devise des capteurs de coût (par défaut : EUR).\n- **Import HC sensors** : liste multi-sélection (menu déroulant) d'entity IDs.
 - **Import HP sensors** : liste multi-sélection (menu déroulant) d'entity IDs.
 - **Export HC/HP sensors** *(optionnel)* : si vous avez de l'injection réseau.
-- **Battery charge/discharge sensors** *(optionnel)* : si une batterie fournit des compteurs cumulés charge/décharge.
+- **Battery charge/discharge sensors** *(optionnel)* : si une batterie fournit des compteurs cumulés charge/décharge.\n- **Import general price** : requis pour la recette Single rate (prix par kWh).\n- **Import HC price / Import HP price** : requis pour les recettes HC/HP (prix par kWh).\n- **Export HC price / Export HP price** *(optionnel)* : utilisé pour calculer la valeur d'export.
 
 ## 5) Exemples de mapping (Zlinky)
 
@@ -149,4 +149,5 @@ Séquence recommandée :
 - démarrer avec l'import uniquement,
 - ajouter l'export une fois stable,
 - puis ajouter la batterie.
+
 

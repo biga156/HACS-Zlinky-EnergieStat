@@ -34,14 +34,14 @@ Első referencia-profil: **Linky/Zlinky** (EDF és hasonló francia szerződése
 
 ## 4) Beállítás a config flow-ban
 
-Az integráció mezői:
+Az integráció mezői (recipe-first):
 
 - **Name**: tetszőleges név (pl. `Energy Statistics`).
 - **Profile**: jelenleg `zlinky`.
-- **Import HC sensors**: többválasztós legördülő entity lista.
+- **Tariff recipe**: Single rate vagy HC/HP recept kiválasztása (flexible, 2+2, 3+3).\n- **Currency**: költség szenzorok pénzneme (alapértelmezés: EUR).\n- **Import HC sensors**: többválasztós legördülő entity lista.
 - **Import HP sensors**: többválasztós legördülő entity lista.
 - **Export HC/HP sensors** *(opcionális)*: ha van visszatáplálás mérés.
-- **Battery charge/discharge sensors** *(opcionális)*: ha van akkumulátor és külön kumulatív töltés/kisütés mérés.
+- **Battery charge/discharge sensors** *(opcionális)*: ha van akkumulátor és külön kumulatív töltés/kisütés mérés.\n- **Import general price**: Single rate receptnél kötelező (kWh ár).\n- **Import HC price / Import HP price**: HC/HP recepteknél kötelező (kWh ár).\n- **Export HC price / Export HP price** *(opcionális)*: export érték számításhoz.
 
 ## 5) Példa mappingok (Zlinky)
 
@@ -149,4 +149,5 @@ Javaslat első indulásra:
 - először csak importtal indítsd,
 - ha stabil az adat, utána add hozzá exportot,
 - végül akkumulátort.
+
 

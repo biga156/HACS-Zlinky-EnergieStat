@@ -3,22 +3,34 @@
     "step": {
       "user": {
         "title": "Energy statistics setup",
-        "description": "Configure source entities for import/export/battery energy totals.",
+        "description": "Choose a tariff recipe, assign multiple source sensors, and set contract prices.",
         "data": {
           "name": "Name",
           "profile": "Profile",
+          "tariff_recipe": "Tariff recipe",
+          "currency": "Currency",
           "import_hc_entities": "Import HC sensors",
           "import_hp_entities": "Import HP sensors",
           "export_hc_entities": "Export HC sensors (optional)",
           "export_hp_entities": "Export HP sensors (optional)",
           "battery_charge_entities": "Battery charge sensors (optional)",
-          "battery_discharge_entities": "Battery discharge sensors (optional)"
+          "battery_discharge_entities": "Battery discharge sensors (optional)",
+          "import_general_price": "Import general price (per kWh)",
+          "import_hc_price": "Import HC price (per kWh)",
+          "import_hp_price": "Import HP price (per kWh)",
+          "export_hc_price": "Export HC price (per kWh, optional)",
+          "export_hp_price": "Export HP price (per kWh, optional)"
         }
       }
     },
     "error": {
-      "invalid_entity_list": "One or more entity IDs are invalid.",
-      "import_sources_required": "At least one import source sensor is required."
+      "invalid_input": "Invalid input value.",
+      "single_rate_import_required": "Single rate recipe requires at least one import sensor.",
+      "single_rate_price_required": "Single rate recipe requires an import general price.",
+      "hchp_minimum_required": "HC/HP flexible recipe requires at least one HC and one HP import sensor.",
+      "hchp_2_2_required": "HC/HP 2+2 recipe requires at least 2 HC and 2 HP import sensors.",
+      "hchp_3_3_required": "HC/HP 3+3 recipe requires at least 3 HC and 3 HP import sensors.",
+      "hchp_prices_required": "HC/HP recipes require both HC and HP import prices."
     },
     "abort": {
       "already_configured": "This source configuration is already configured."
@@ -29,12 +41,19 @@
       "init": {
         "title": "Energy statistics options",
         "data": {
+          "tariff_recipe": "Tariff recipe",
+          "currency": "Currency",
           "import_hc_entities": "Import HC sensors",
           "import_hp_entities": "Import HP sensors",
           "export_hc_entities": "Export HC sensors (optional)",
           "export_hp_entities": "Export HP sensors (optional)",
           "battery_charge_entities": "Battery charge sensors (optional)",
-          "battery_discharge_entities": "Battery discharge sensors (optional)"
+          "battery_discharge_entities": "Battery discharge sensors (optional)",
+          "import_general_price": "Import general price (per kWh)",
+          "import_hc_price": "Import HC price (per kWh)",
+          "import_hp_price": "Import HP price (per kWh)",
+          "export_hc_price": "Export HC price (per kWh, optional)",
+          "export_hp_price": "Export HP price (per kWh, optional)"
         }
       }
     }
