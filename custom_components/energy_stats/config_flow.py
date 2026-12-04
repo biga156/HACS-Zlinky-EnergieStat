@@ -130,18 +130,6 @@ def _multi_sensor_selector() -> selector.EntitySelector:
     )
 
 
-def _price_selector() -> selector.NumberSelector:
-    """Build price selector."""
-    return selector.NumberSelector(
-        selector.NumberSelectorConfig(
-            min=0,
-            max=1000,
-            step=0.0001,
-            mode=selector.NumberSelectorMode.BOX,
-        )
-    )
-
-
 def _build_entities_and_prices_fields(
     defaults: dict[str, Any],
 ) -> dict[Any, Any]:
@@ -174,23 +162,23 @@ def _build_entities_and_prices_fields(
         vol.Optional(
             CONF_IMPORT_GENERAL_PRICE,
             default=_price_default(defaults.get(CONF_IMPORT_GENERAL_PRICE)),
-        ): _price_selector(),
+        ): vol.All(vol.Coerce(float), vol.Range(min=0)),
         vol.Optional(
             CONF_IMPORT_HC_PRICE,
             default=_price_default(defaults.get(CONF_IMPORT_HC_PRICE)),
-        ): _price_selector(),
+        ): vol.All(vol.Coerce(float), vol.Range(min=0)),
         vol.Optional(
             CONF_IMPORT_HP_PRICE,
             default=_price_default(defaults.get(CONF_IMPORT_HP_PRICE)),
-        ): _price_selector(),
+        ): vol.All(vol.Coerce(float), vol.Range(min=0)),
         vol.Optional(
             CONF_EXPORT_HC_PRICE,
             default=_price_default(defaults.get(CONF_EXPORT_HC_PRICE)),
-        ): _price_selector(),
+        ): vol.All(vol.Coerce(float), vol.Range(min=0)),
         vol.Optional(
             CONF_EXPORT_HP_PRICE,
             default=_price_default(defaults.get(CONF_EXPORT_HP_PRICE)),
-        ): _price_selector(),
+        ): vol.All(vol.Coerce(float), vol.Range(min=0)),
     }
 
 
