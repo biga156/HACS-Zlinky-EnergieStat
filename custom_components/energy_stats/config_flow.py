@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import voluptuous as vol
@@ -72,11 +73,22 @@ def _parse_price(raw_value: Any) -> float | None:
 
 def _entity_list_default(value: Any) -> list[str]:
     """Return a selector-safe default list for entity fields."""
+    raw_items: list[str]
     if isinstance(value, list):
-        return [str(item) for item in value]
-    if isinstance(value, str) and value.strip():
-        return [item.strip() for item in value.split(",") if item.strip()]
-    return []
+        raw_items = [str(item).strip() for item in value if str(item).strip()]
+    elif isinstance(value, str) and value.strip():
+        raw_items = [item.strip() for item in value.split(",") if item.strip()]
+    else:
+        raw_items = []
+
+    valid_items: list[str] = []
+    for entity_id in raw_items:
+        try:
+            cv.entity_id(entity_id)
+        except vol.Invalid:
+            continue
+        valid_items.append(entity_id)
+    return valid_items
 
 
 def _price_default(value: Any) -> float:
@@ -87,9 +99,25 @@ def _price_default(value: Any) -> float:
         numeric = float(value)
     except (TypeError, ValueError):
         return 0.0
-    if numeric < 0:
+    if not math.isfinite(numeric) or numeric < 0:
         return 0.0
     return numeric
+
+
+def _recipe_default(value: Any) -> str:
+    """Return a selector-safe recipe default."""
+    candidate = str(value) if value is not None else ""
+    if candidate in TARIFF_RECIPES:
+        return candidate
+    return DEFAULT_TARIFF_RECIPE
+
+
+def _currency_default(value: Any) -> str:
+    """Return a selector-safe currency default."""
+    candidate = str(value) if value is not None else ""
+    if candidate in SUPPORTED_CURRENCIES:
+        return candidate
+    return DEFAULT_CURRENCY
 
 
 def _multi_sensor_selector() -> selector.EntitySelector:
@@ -371,19 +399,11 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                         {
                             vol.Required(
                                 CONF_TARIFF_RECIPE,
-                                default=(
-                                    defaults.get(CONF_TARIFF_RECIPE)
-                                    if defaults.get(CONF_TARIFF_RECIPE) in TARIFF_RECIPES
-                                    else DEFAULT_TARIFF_RECIPE
-                                ),
+                                default=_recipe_default(defaults.get(CONF_TARIFF_RECIPE)),
                             ): vol.In(TARIFF_RECIPES),
                             vol.Required(
                                 CONF_CURRENCY,
-                                default=(
-                                    defaults.get(CONF_CURRENCY)
-                                    if defaults.get(CONF_CURRENCY) in SUPPORTED_CURRENCIES
-                                    else DEFAULT_CURRENCY
-                                ),
+                                default=_currency_default(defaults.get(CONF_CURRENCY)),
                             ): vol.In(SUPPORTED_CURRENCIES),
                             **_build_entities_and_prices_fields(defaults),
                         }
@@ -410,11 +430,7 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                             ): vol.In(TARIFF_RECIPES),
                             vol.Required(
                                 CONF_CURRENCY,
-                                default=(
-                                    options[CONF_CURRENCY]
-                                    if options[CONF_CURRENCY] in SUPPORTED_CURRENCIES
-                                    else DEFAULT_CURRENCY
-                                ),
+                                default=_currency_default(options.get(CONF_CURRENCY)),
                             ): vol.In(SUPPORTED_CURRENCIES),
                             **_build_entities_and_prices_fields(options),
                         }
@@ -429,19 +445,11 @@ class EnergyStatsOptionsFlow(config_entries.OptionsFlow):
                 {
                     vol.Required(
                         CONF_TARIFF_RECIPE,
-                        default=(
-                            defaults.get(CONF_TARIFF_RECIPE)
-                            if defaults.get(CONF_TARIFF_RECIPE) in TARIFF_RECIPES
-                            else DEFAULT_TARIFF_RECIPE
-                        ),
+                        default=_recipe_default(defaults.get(CONF_TARIFF_RECIPE)),
                     ): vol.In(TARIFF_RECIPES),
                     vol.Required(
                         CONF_CURRENCY,
-                        default=(
-                            defaults.get(CONF_CURRENCY)
-                            if defaults.get(CONF_CURRENCY) in SUPPORTED_CURRENCIES
-                            else DEFAULT_CURRENCY
-                        ),
+                        default=_currency_default(defaults.get(CONF_CURRENCY)),
                     ): vol.In(SUPPORTED_CURRENCIES),
                     **_build_entities_and_prices_fields(defaults),
                 }
